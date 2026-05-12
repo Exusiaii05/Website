@@ -168,6 +168,10 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-
   display:none;
 }
 .cart-badge.show{display:flex}
+.queue-info{
+  font-size:10px;color:var(--text-dim);
+  margin-left:4px;
+}
  
 /* ── MENU BODY ── */
 .menu-body{max-width:1100px;margin:0 auto;padding:60px 40px 120px}
@@ -263,7 +267,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-
 .qty-ctrl{
   display:flex;align-items:center;gap:0;
   border:0.5px solid var(--border2);border-radius:30px;overflow:hidden;
-  opacity:0;pointer-events:none;transition:opacity 0.2s;
+  opacity:1;pointer-events:all;transition:opacity 0.2s;
 }
 .qty-ctrl.visible{opacity:1;pointer-events:all}
  
@@ -303,6 +307,8 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-
 .drink-name{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--cream);margin-bottom:6px}
 .drink-desc{font-size:11.5px;color:var(--text-dim);line-height:1.6;margin-bottom:14px;flex:1}
 .drink-price{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--gold);margin-bottom:14px}
+.drink-sugar{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:12px;color:var(--text-dim);justify-content:center}
+.sugar-select{background:rgba(255,255,255,0.05);border:0.5px solid var(--border2);color:var(--text);padding:8px 10px;border-radius:999px;outline:none;min-width:120px}
 .drink-add{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
  
 /* ── SPECIAL CARD ── */
@@ -346,6 +352,7 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-
   display:flex;align-items:center;justify-content:space-between;
 }
 .drawer-head h2{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--cream)}
+.queue-position{font-size:12px;color:var(--text-dim);margin-top:6px}
 .close-btn{
   width:36px;height:36px;border-radius:50%;
   border:0.5px solid var(--border2);background:none;
@@ -397,6 +404,12 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-
 }
 .total-label{font-size:14px;font-weight:600;color:var(--cream)}
 .total-val{font-family:'Cormorant Garamond',serif;font-size:26px;color:var(--gold)}
+.estimate-row{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:16px;
+}
+.estimate-label{font-size:12px;color:var(--text-dim)}
+.estimate-val{font-size:14px;color:var(--text-muted)}
  
 .checkout-btn{
   width:100%;padding:16px;border-radius:50px;
@@ -486,15 +499,16 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-
 <nav class="sticky-nav" id="menu-start">
   <div class="nav-logo">Roo</div>
   <div class="nav-cats">
-    <button class="cat-btn active" onclick="scrollSec('breakfast',this)">Breakfast</button>
-    <button class="cat-btn" onclick="scrollSec('allday',this)">All Day</button>
-    <button class="cat-btn" onclick="scrollSec('mains',this)">Mains</button>
-    <button class="cat-btn" onclick="scrollSec('sweets',this)">Sweets</button>
-    <button class="cat-btn" onclick="scrollSec('drinks',this)">Drinks</button>
+    <button class="cat-btn active" onclick="setCategory('breakfast',this)">Breakfast</button>
+    <button class="cat-btn" onclick="setCategory('allday',this)">All Day</button>
+    <button class="cat-btn" onclick="setCategory('mains',this)">Mains</button>
+    <button class="cat-btn" onclick="setCategory('sweets',this)">Sweets</button>
+    <button class="cat-btn" onclick="setCategory('drinks',this)">Drinks</button>
   </div>
   <button class="cart-btn" onclick="openCart()">
     🛒 Order
     <span class="cart-badge" id="cart-badge">0</span>
+    <span class="queue-info" id="queue-info"></span>
   </button>
 </nav>
  
@@ -518,11 +532,11 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-
       <p class="special-desc">Three free-range eggs whipped with crème fraîche, finished with black truffle oil, fresh chives, and served on thick-cut housemade sourdough toast.</p>
       <div class="special-actions">
         <div class="qty-ctrl" id="special-qty-ctrl">
-          <button class="qty-btn" onclick="changeQty('special',-1)">−</button>
+          <button type="button" class="qty-btn" onclick="changeQty('special',-1)">−</button>
           <span class="qty-num" id="special-qty-num">1</span>
-          <button class="qty-btn" onclick="changeQty('special',1)">+</button>
+          <button type="button" class="qty-btn" onclick="changeQty('special',1)">+</button>
         </div>
-        <button class="add-btn" id="special-add-btn" onclick="addSpecial()">
+        <button type="button" class="add-btn" id="special-add-btn" onclick="addSpecial()">
           <span class="plus">+</span> Add to Order
         </button>
       </div>
@@ -616,7 +630,10 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-
 <!-- CART DRAWER -->
 <div class="cart-drawer" id="cart-drawer">
   <div class="drawer-head">
-    <h2>Your Order</h2>
+    <div>
+      <h2>Your Order</h2>
+      <p class="queue-position" id="queue-position"></p>
+    </div>
     <button class="close-btn" onclick="closeCart()">✕</button>
   </div>
   <div class="cart-items" id="cart-items">
@@ -638,6 +655,10 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-
       <span class="total-label">Total</span>
       <span class="total-val" id="total-val">₱0</span>
     </div>
+    <div class="estimate-row">
+      <span class="estimate-label">Est. Time</span>
+      <span class="estimate-val" id="estimate-val">0 min</span>
+    </div>
     <button class="checkout-btn" id="checkout-btn" onclick="placeOrder()" disabled>
       Place Order →
     </button>
@@ -649,321 +670,394 @@ body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-
 <div class="toast" id="toast">✓ Order placed! See you soon at Cafe Roo 🎉</div>
  
 <script>
-// ── DATA ──
-const menuData = {
-  breakfast:[
-    {id:'b1',name:"Roo's Big Breakfast",price:395,desc:"Two eggs any style, bacon rashers, grilled tomato, mushrooms, baked beans, and two slices of toast.",tags:['popular']},
-    {id:'b2',name:"Avocado Toast",price:280,desc:"Smashed avo, feta, cherry tomatoes, and dukkah on multigrain sourdough. Add poached egg +₱50.",tags:['vegan']},
-    {id:'b3',name:"Eggs Benedict",price:320,desc:"Two poached eggs, smoked ham, hollandaise sauce on toasted English muffin.",tags:['popular']},
-    {id:'b4',name:"Bircher Muesli Bowl",price:235,desc:"Oats soaked overnight in apple juice, topped with seasonal fruit, honey, and Greek yogurt.",tags:['vegan','new']},
-    {id:'b5',name:"Buttermilk Pancakes",price:290,desc:"Stack of three, served with whipped butter, maple syrup, and fresh berries.",tags:[]},
-    {id:'b6',name:"Shakshuka",price:310,desc:"Eggs poached in spiced tomato and pepper sauce, topped with feta, served with warm pita.",tags:['vegan','spicy']},
-  ],
-  allday:[
-    {id:'a1',name:"Roo Burger",price:445,desc:"Wagyu beef patty, aged cheddar, caramelized onions, house pickles, and Roo sauce on a brioche bun.",tags:['popular']},
-    {id:'a2',name:"Club Sandwich",price:390,desc:"Toasted triple-decker with grilled chicken, bacon, egg, lettuce, tomato, and mayo. Served with fries.",tags:[]},
-    {id:'a3',name:"Garden Salad Bowl",price:265,desc:"Mixed greens, cucumber, radish, heirloom tomatoes, toasted seeds, lemon-tahini dressing.",tags:['vegan']},
-    {id:'a4',name:"Truffle Fries",price:195,desc:"Crispy skin-on fries tossed in truffle oil and parmesan, served with aioli dipping sauce.",tags:['popular']},
-  ],
-  mains:[
-    {id:'m1',name:"Seared Salmon",price:585,desc:"Pan-seared Atlantic salmon, lemon caper butter sauce, wilted spinach, roasted baby potatoes.",tags:['new']},
-    {id:'m2',name:"Chicken Pesto Pasta",price:420,desc:"Grilled chicken breast, penne, housemade basil pesto, sun-dried tomatoes, parmesan shavings.",tags:[]},
-    {id:'m3',name:"Mushroom Risotto",price:395,desc:"Arborio rice, wild mushroom medley, white wine, parmesan, finished with truffle oil.",tags:['vegan','popular']},
-    {id:'m4',name:"Beef Short Rib",price:650,desc:"12-hour braised short rib, red wine jus, creamy mash, honey-glazed carrots.",tags:['popular']},
-    {id:'m5',name:"Vegan Buddha Bowl",price:355,desc:"Brown rice, roasted chickpeas, edamame, avocado, pickled cabbage, sesame-miso dressing.",tags:['vegan']},
-    {id:'m6',name:"Grilled Barramundi",price:520,desc:"Whole fillet, herb butter, pico de gallo, jasmine rice and seasonal greens on the side.",tags:[]},
-  ],
-  sweets:[
-    {id:'s1',name:"Burnt Basque Cheesecake",price:195,desc:"Creamy, caramelized top, slightly custardy center. Served with a berry compote.",tags:['popular']},
-    {id:'s2',name:"Warm Chocolate Fondant",price:215,desc:"Molten dark chocolate center, dusted with cocoa, served with vanilla bean ice cream.",tags:['popular']},
-    {id:'s3',name:"Croissant (Plain / Almond)",price:120,desc:"Buttery, flaky layers. Almond version filled with frangipane and topped with toasted slivers.",tags:[]},
-    {id:'s4',name:"Lemon Tart",price:175,desc:"Crisp shortcrust pastry shell, sharp lemon curd, torched Italian meringue topping.",tags:['new']},
-  ],
-};
- 
-const drinksData = [
-  {id:'d1',name:"Espresso",price:115,desc:"Single or double shot of our house blend. Rich, balanced, aromatic.",icon:"☕"},
-  {id:'d2',name:"Flat White",price:155,desc:"Double ristretto, velvety microfoam milk. The Aussie classic.",icon:"🥛"},
-  {id:'d3',name:"Cappuccino",price:155,desc:"Equal parts espresso, steamed milk, and thick foam. Dusted with cocoa.",icon:"☕"},
-  {id:'d4',name:"Iced Latte",price:175,desc:"Espresso over ice, topped with cold milk. Oat, almond, or soy available.",icon:"🧋"},
-  {id:'d5',name:"Matcha Latte",price:185,desc:"Ceremonial grade matcha, steamed milk. Hot or iced.",icon:"🍵"},
-  {id:'d6',name:"Cold Brew",price:195,desc:"Steeped 18 hours, smooth and low-acid. Served over ice.",icon:"🧊"},
-  {id:'d7',name:"Loose Leaf Tea",price:135,desc:"English Breakfast, Earl Grey, Chamomile, or Green.",icon:"🍵"},
-  {id:'d8',name:"Calamansi Cooler",price:145,desc:"Fresh calamansi, honey, sparkling water, and mint.",icon:"🍋"},
-  {id:'d9',name:"Fresh Juice",price:155,desc:"Orange, Watermelon, or Mixed Greens. Pressed to order.",icon:"🥤"},
-];
- 
-// ── STATE ──
-let cart = {}; // id -> {name, price, qty}
-let currentFilter = 'all';
- 
-// ── RENDER MENU ──
-function tagHTML(tags){
-  return tags.map(t=>{
-    if(t==='popular') return `<span class="tag tag-p">★ Popular</span>`;
-    if(t==='vegan') return `<span class="tag tag-v">🌿 Veg</span>`;
-    if(t==='new') return `<span class="tag tag-n">✦ New</span>`;
-    if(t==='spicy') return `<span class="tag tag-s">🌶 Spiced</span>`;
-    return '';
-  }).join('');
+class Queue {
+  constructor() {
+    this.orders = [];
+  }
+  addOrder(order) {
+    this.orders.push(order);
+    return this.orders.length; // position
+  }
+  getEstimatedWait(position, prepTime) {
+    // Wait for previous orders plus this order's prep time
+    return (position - 1) * 15 + prepTime;
+  }
+  getQueueLength() {
+    return this.orders.length;
+  }
 }
- 
-function renderSection(sectionId, items){
-  const grid = document.getElementById('grid-'+sectionId);
-  grid.innerHTML = items.map(item=>`
-    <div class="menu-card" data-id="${item.id}" data-tags="${item.tags.join(' ')}">
-      <div class="card-top">
-        <p class="item-name">${item.name}</p>
-        <p class="item-price">₱${item.price}</p>
-      </div>
-      <p class="item-desc">${item.desc}</p>
-      <div class="card-bottom">
-        <div class="tags">${tagHTML(item.tags)}</div>
-        <div class="add-wrap">
-          <div class="qty-ctrl" id="qc-${item.id}">
-            <button class="qty-btn" onclick="changeQty('${item.id}',-1)">−</button>
-            <span class="qty-num" id="qn-${item.id}">1</span>
-            <button class="qty-btn" onclick="changeQty('${item.id}',1)">+</button>
+class MenuData {
+  constructor() {
+    this.data = {
+      breakfast: [
+        {id:'b1',name:"Roo's Big Breakfast",price:395,desc:"Two eggs any style, bacon rashers, grilled tomato, mushrooms, baked beans, and two slices of toast.",tags:['popular']},
+        {id:'b2',name:"Avocado Toast",price:280,desc:"Smashed avo, feta, cherry tomatoes, and dukkah on multigrain sourdough. Add poached egg +₱50.",tags:['vegan']},
+        {id:'b3',name:"Eggs Benedict",price:320,desc:"Two poached eggs, smoked ham, hollandaise sauce on toasted English muffin.",tags:['popular']},
+        {id:'b4',name:"Bircher Muesli Bowl",price:235,desc:"Oats soaked overnight in apple juice, topped with seasonal fruit, honey, and Greek yogurt.",tags:['vegan','new']},
+        {id:'b5',name:"Buttermilk Pancakes",price:290,desc:"Stack of three, served with whipped butter, maple syrup, and fresh berries.",tags:[]},
+        {id:'b6',name:"Shakshuka",price:310,desc:"Eggs poached in spiced tomato and pepper sauce, topped with feta, served with warm pita.",tags:['vegan','spicy']},
+      ],
+      allday: [
+        {id:'a1',name:"Roo Burger",price:445,desc:"Wagyu beef patty, aged cheddar, caramelized onions, house pickles, and Roo sauce on a brioche bun.",tags:['popular']},
+        {id:'a2',name:"Club Sandwich",price:390,desc:"Toasted triple-decker with grilled chicken, bacon, egg, lettuce, tomato, and mayo. Served with fries.",tags:[]},
+        {id:'a3',name:"Garden Salad Bowl",price:265,desc:"Mixed greens, cucumber, radish, heirloom tomatoes, toasted seeds, lemon-tahini dressing.",tags:['vegan']},
+        {id:'a4',name:"Truffle Fries",price:195,desc:"Crispy skin-on fries tossed in truffle oil and parmesan, served with aioli dipping sauce.",tags:['popular']},
+      ],
+      mains: [
+        {id:'m1',name:"Seared Salmon",price:585,desc:"Pan-seared Atlantic salmon, lemon caper butter sauce, wilted spinach, roasted baby potatoes.",tags:['new']},
+        {id:'m2',name:"Chicken Pesto Pasta",price:420,desc:"Grilled chicken breast, penne, housemade basil pesto, sun-dried tomatoes, parmesan shavings.",tags:[]},
+        {id:'m3',name:"Mushroom Risotto",price:395,desc:"Arborio rice, wild mushroom medley, white wine, parmesan, finished with truffle oil.",tags:['vegan','popular']},
+        {id:'m4',name:"Beef Short Rib",price:650,desc:"12-hour braised short rib, red wine jus, creamy mash, honey-glazed carrots.",tags:['popular']},
+        {id:'m5',name:"Vegan Buddha Bowl",price:355,desc:"Brown rice, roasted chickpeas, edamame, avocado, pickled cabbage, sesame-miso dressing.",tags:['vegan']},
+        {id:'m6',name:"Grilled Barramundi",price:520,desc:"Whole fillet, herb butter, pico de gallo, jasmine rice and seasonal greens on the side.",tags:[]},
+      ],
+      sweets: [
+        {id:'s1',name:"Burnt Basque Cheesecake",price:195,desc:"Creamy, caramelized top, slightly custardy center. Served with a berry compote.",tags:['popular']},
+        {id:'s2',name:"Warm Chocolate Fondant",price:215,desc:"Molten dark chocolate center, dusted with cocoa, served with vanilla bean ice cream.",tags:['popular']},
+        {id:'s3',name:"Croissant (Plain / Almond)",price:120,desc:"Buttery, flaky layers. Almond version filled with frangipane and topped with toasted slivers.",tags:[]},
+        {id:'s4',name:"Lemon Tart",price:175,desc:"Crisp shortcrust pastry shell, sharp lemon curd, torched Italian meringue topping.",tags:['new']},
+      ],
+    };
+    this.drinks = [
+      {id:'d1',name:"Espresso",price:115,desc:"Single or double shot of our house blend. Rich, balanced, aromatic.",icon:"☕"},
+      {id:'d2',name:"Flat White",price:155,desc:"Double ristretto, velvety microfoam milk. The Aussie classic.",icon:"🥛"},
+      {id:'d3',name:"Cappuccino",price:155,desc:"Equal parts espresso, steamed milk, and thick foam. Dusted with cocoa.",icon:"☕"},
+      {id:'d4',name:"Iced Latte",price:175,desc:"Espresso over ice, topped with cold milk. Oat, almond, or soy available.",icon:"🧋"},
+      {id:'d5',name:"Matcha Latte",price:185,desc:"Ceremonial grade matcha, steamed milk. Hot or iced.",icon:"🍵"},
+      {id:'d6',name:"Cold Brew",price:195,desc:"Steeped 18 hours, smooth and low-acid. Served over ice.",icon:"🧊"},
+      {id:'d7',name:"Loose Leaf Tea",price:135,desc:"English Breakfast, Earl Grey, Chamomile, or Green.",icon:"🍵"},
+      {id:'d8',name:"Calamansi Cooler",price:145,desc:"Fresh calamansi, honey, sparkling water, and mint.",icon:"🍋"},
+      {id:'d9',name:"Fresh Juice",price:155,desc:"Orange, Watermelon, or Mixed Greens. Pressed to order.",icon:"🥤"},
+    ];
+  }
+  getSection(sectionId) {
+    return this.data[sectionId] || [];
+  }
+  getDrinks() {
+    return this.drinks;
+  }
+}
+
+class Cart {
+  constructor() {
+    this.items = {};
+  }
+  addItem(id, name, price, qty = 1) {
+    if (this.items[id]) {
+      this.items[id].qty += qty;
+    } else {
+      this.items[id] = { name, price, qty };
+    }
+  }
+  changeQty(id, delta) {
+    if (!this.items[id]) return;
+    this.items[id].qty += delta;
+    if (this.items[id].qty <= 0) delete this.items[id];
+  }
+  clear() {
+    this.items = {};
+  }
+  getTotalItems() {
+    return Object.keys(this.items).reduce((sum, id) => sum + this.items[id].qty, 0);
+  }
+  getSubtotal() {
+    return Object.keys(this.items).reduce((sum, id) => sum + (this.items[id].price * this.items[id].qty), 0);
+  }
+  getTax() {
+    return Math.round(this.getSubtotal() * 0.12);
+  }
+  getTotal() {
+    return this.getSubtotal() + this.getTax();
+  }
+  getEstimatedTime() {
+    // Assume 5 minutes per item + 10 minutes queuing
+    return this.getTotalItems() * 5 + 10;
+  }
+  getItems() {
+    return this.items;
+  }
+}
+
+class UIManager {
+  constructor(cart, menuData) {
+    this.cart = cart;
+    this.menuData = menuData;
+    this.currentFilter = 'all';
+    this.preQty = {};
+    this.activeQueuePosition = null;
+  }
+  tagHTML(tags) {
+    return tags.map(t => {
+      if (t === 'popular') return `<span class="tag tag-p">★ Popular</span>`;
+      if (t === 'vegan') return `<span class="tag tag-v">🌿 Veg</span>`;
+      if (t === 'new') return `<span class="tag tag-n">✦ New</span>`;
+      if (t === 'spicy') return `<span class="tag tag-s">🌶 Spiced</span>`;
+      return '';
+    }).join('');
+  }
+  renderSection(sectionId, items) {
+    const grid = document.getElementById('grid-' + sectionId);
+    grid.innerHTML = items.map(item => `
+      <div class="menu-card" data-id="${item.id}" data-tags="${item.tags.join(' ')}">
+        <div class="card-top">
+          <p class="item-name">${item.name}</p>
+          <p class="item-price">₱${item.price}</p>
+        </div>
+        <p class="item-desc">${item.desc}</p>
+        <div class="card-bottom">
+          <div class="tags">${this.tagHTML(item.tags)}</div>
+          <div class="add-wrap">
+            <div class="qty-ctrl visible" id="qc-${item.id}">
+              <button type="button" class="qty-btn" onclick="changeQty('${item.id}',-1)">−</button>
+              <span class="qty-num" id="qn-${item.id}">1</span>
+              <button type="button" class="qty-btn" onclick="changeQty('${item.id}',1)">+</button>
+            </div>
+            <button type="button" class="add-btn" id="ab-${item.id}" onclick="addItem('${item.id}','${item.name.replace(/'/g, "\\'")}',${item.price})">
+              <span class="plus">+</span> Add
+            </button>
           </div>
-          <button class="add-btn" id="ab-${item.id}" onclick="addItem('${item.id}','${item.name.replace(/'/g,"\\'")}',${item.price})">
+        </div>
+      </div>
+    `).join('');
+  }
+  renderDrinks() {
+    const grid = document.getElementById('grid-drinks');
+    grid.innerHTML = this.menuData.getDrinks().map(d => `
+      <div class="drink-card" data-tags="">
+        <div class="drink-icon">${d.icon}</div>
+        <p class="drink-name">${d.name}</p>
+        <p class="drink-desc">${d.desc}</p>
+        <p class="drink-price">₱${d.price}</p>
+        <div class="drink-sugar">
+          <label for="sugar-${d.id}">Sugar</label>
+          <select id="sugar-${d.id}" class="sugar-select">
+            <option value="Regular">Regular</option>
+            <option value="75%">75%</option>
+            <option value="50%">50%</option>
+            <option value="25%">25%</option>
+            <option value="No sugar">No sugar</option>
+          </select>
+        </div>
+        <div class="drink-add">
+          <div class="qty-ctrl visible" id="qc-${d.id}">
+            <button type="button" class="qty-btn" onclick="changeQty('${d.id}',-1)">−</button>
+            <span class="qty-num" id="qn-${d.id}">1</span>
+            <button type="button" class="qty-btn" onclick="changeQty('${d.id}',1)">+</button>
+          </div>
+          <button type="button" class="add-btn" id="ab-${d.id}" onclick="addItem('${d.id}','${d.name.replace(/'/g, "\\'")}',${d.price},document.getElementById('sugar-${d.id}').value)">
             <span class="plus">+</span> Add
           </button>
         </div>
       </div>
-    </div>
-  `).join('');
-}
- 
-function renderDrinks(){
-  const grid = document.getElementById('grid-drinks');
-  grid.innerHTML = drinksData.map(d=>`
-    <div class="drink-card" data-tags="">
-      <div class="drink-icon">${d.icon}</div>
-      <p class="drink-name">${d.name}</p>
-      <p class="drink-desc">${d.desc}</p>
-      <p class="drink-price">₱${d.price}</p>
-      <div class="drink-add">
-        <div class="qty-ctrl" id="qc-${d.id}">
-          <button class="qty-btn" onclick="changeQty('${d.id}',-1)">−</button>
-          <span class="qty-num" id="qn-${d.id}">1</span>
-          <button class="qty-btn" onclick="changeQty('${d.id}',1)">+</button>
-        </div>
-        <button class="add-btn" id="ab-${d.id}" onclick="addItem('${d.id}','${d.name}',${d.price})">
-          <span class="plus">+</span> Add
-        </button>
-      </div>
-    </div>
-  `).join('');
-}
- 
-// ── ITEM QUANTITY BEFORE ADD ──
-const preQty = {}; // tracks qty selector before adding
- 
-function changeQty(id, delta){
-  if(!preQty[id]) preQty[id] = 1;
-  preQty[id] = Math.max(1, preQty[id] + delta);
-  const el = document.getElementById('qn-'+id);
-  if(el) el.textContent = preQty[id];
- 
-  // special case
-  if(id==='special'){
-    document.getElementById('special-qty-num').textContent = preQty[id];
+    `).join('');
   }
-}
- 
-// ── ADD ITEM ──
-function addItem(id, name, price){
-  const qty = preQty[id] || 1;
-  if(cart[id]){
-    cart[id].qty += qty;
-  } else {
-    cart[id] = {name, price, qty};
+  changeQty(id, delta) {
+    if (!this.preQty[id]) this.preQty[id] = 1;
+    this.preQty[id] = Math.max(1, this.preQty[id] + delta);
+    const el = document.getElementById('qn-' + id);
+    if (el) el.textContent = this.preQty[id];
+    if (id === 'special') {
+      document.getElementById('special-qty-num').textContent = this.preQty[id];
+    }
   }
-  preQty[id] = 1;
-  const qn = document.getElementById('qn-'+id);
-  if(qn) qn.textContent = 1;
- 
-  // show qty ctrl
-  const qc = document.getElementById('qc-'+id);
-  if(qc){ qc.classList.add('visible'); }
- 
-  updateCartUI();
-  showToastBrief(`Added ${name}`);
-  animateBadge();
-}
- 
-function addSpecial(){
-  const qty = preQty['special'] || 1;
-  if(cart['special-item']){
-    cart['special-item'].qty += qty;
-  } else {
-    cart['special-item'] = {name:"Truffle Scrambled Eggs", price:285, qty};
+  addItem(id, name, price, sugarLevel = '') {
+    const qty = this.preQty[id] || 1;
+    const normalizedSugar = sugarLevel && sugarLevel !== 'Regular'
+      ? sugarLevel.replace(/\s+/g, '').replace('%', '').toLowerCase()
+      : '';
+    const itemId = normalizedSugar ? `${id}-${normalizedSugar}` : id;
+    const fullName = sugarLevel && sugarLevel !== 'Regular'
+      ? `${name} (${sugarLevel} sugar)`
+      : name;
+    this.cart.addItem(itemId, fullName, price, qty);
+    this.preQty[id] = 1;
+    const qn = document.getElementById('qn-' + id);
+    if (qn) qn.textContent = 1;
+    const qc = document.getElementById('qc-' + id);
+    if (qc) qc.classList.add('visible');
+    this.updateCartUI();
+    this.showToastBrief(`Added ${fullName}`);
+    this.animateBadge();
   }
-  preQty['special'] = 1;
-  document.getElementById('special-qty-num').textContent = 1;
-  document.getElementById('special-qty-ctrl').classList.add('visible');
-  updateCartUI();
-  showToastBrief('Added Today\'s Special');
-  animateBadge();
-}
- 
-// ── CART QUANTITY (in drawer) ──
-function cartChangeQty(id, delta){
-  if(!cart[id]) return;
-  cart[id].qty += delta;
-  if(cart[id].qty <= 0) delete cart[id];
-  updateCartUI();
-}
- 
-// ── UPDATE CART UI ──
-function updateCartUI(){
-  const ids = Object.keys(cart);
-  const totalItems = ids.reduce((s,k)=>s+cart[k].qty,0);
- 
-  // badge
-  const badge = document.getElementById('cart-badge');
-  badge.textContent = totalItems;
-  if(totalItems > 0){ badge.classList.add('show'); } else { badge.classList.remove('show'); }
- 
-  // drawer
-  const container = document.getElementById('cart-items');
-  const checkoutBtn = document.getElementById('checkout-btn');
- 
-  if(ids.length === 0){
-    container.innerHTML = `
-      <div class="empty-cart">
-        <div class="empty-icon">🛒</div>
-        <p>Your order is empty.<br>Add something delicious!</p>
-      </div>
-    `;
-    checkoutBtn.disabled = true;
-  } else {
-    container.innerHTML = ids.map(id=>{
-      const item = cart[id];
-      return `
-        <div class="cart-item">
-          <div class="cart-item-info">
-            <p class="cart-item-name">${item.name}</p>
-            <p class="cart-item-price">₱${(item.price*item.qty).toLocaleString()}</p>
-          </div>
-          <div class="cart-item-qty">
-            <button class="ciq-btn" onclick="cartChangeQty('${id}',-1)">−</button>
-            <span class="ciq-num">${item.qty}</span>
-            <button class="ciq-btn" onclick="cartChangeQty('${id}',1)">+</button>
-          </div>
+  addSpecial() {
+    const qty = this.preQty['special'] || 1;
+    this.cart.addItem('special-item', "Truffle Scrambled Eggs", 285, qty);
+    this.preQty['special'] = 1;
+    document.getElementById('special-qty-num').textContent = 1;
+    document.getElementById('special-qty-ctrl').classList.add('visible');
+    this.updateCartUI();
+    this.showToastBrief('Added Today\'s Special');
+    this.animateBadge();
+  }
+  cartChangeQty(id, delta) {
+    this.cart.changeQty(id, delta);
+    this.updateCartUI();
+  }
+  updateCartUI() {
+    const ids = Object.keys(this.cart.getItems());
+    const totalItems = this.cart.getTotalItems();
+    const badge = document.getElementById('cart-badge');
+    badge.textContent = totalItems;
+    if (totalItems > 0) badge.classList.add('show');
+    else badge.classList.remove('show');
+    const container = document.getElementById('cart-items');
+    const checkoutBtn = document.getElementById('checkout-btn');
+    if (ids.length === 0) {
+      container.innerHTML = `
+        <div class="empty-cart">
+          <div class="empty-icon">🛒</div>
+          <p>Your order is empty.<br>Add something delicious!</p>
         </div>
       `;
-    }).join('');
-    checkoutBtn.disabled = false;
-  }
- 
-  // totals
-  const subtotal = ids.reduce((s,k)=>s+(cart[k].price*cart[k].qty),0);
-  const tax = Math.round(subtotal * 0.12);
-  const total = subtotal + tax;
-  document.getElementById('subtotal-val').textContent = `₱${subtotal.toLocaleString()}`;
-  document.getElementById('tax-val').textContent = `₱${tax.toLocaleString()}`;
-  document.getElementById('total-val').textContent = `₱${total.toLocaleString()}`;
-}
- 
-// ── CART OPEN / CLOSE ──
-function openCart(){
-  document.getElementById('cart-drawer').classList.add('open');
-  document.getElementById('overlay').classList.add('open');
-}
-function closeCart(){
-  document.getElementById('cart-drawer').classList.remove('open');
-  document.getElementById('overlay').classList.remove('open');
-}
- 
-// ── PLACE ORDER ──
-function placeOrder(){
-  cart = {};
-  updateCartUI();
-  closeCart();
-  // reset all qty controls
-  document.querySelectorAll('.qty-ctrl').forEach(el=>el.classList.remove('visible'));
-  document.querySelectorAll('.qty-num').forEach(el=>el.textContent=1);
-  showToast();
-}
- 
-function clearCart(){
-  cart = {};
-  updateCartUI();
-  document.querySelectorAll('.qty-ctrl').forEach(el=>el.classList.remove('visible'));
-}
- 
-// ── FILTER ──
-function setFilter(f, btn){
-  currentFilter = f;
-  document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
-  btn.classList.add('active');
- 
-  const allCards = document.querySelectorAll('.menu-card, .drink-card');
-  allCards.forEach(card=>{
-    const tags = card.dataset.tags || '';
-    if(f==='all'){ card.style.display=''; return; }
-    if(f==='popular' && tags.includes('popular')){ card.style.display=''; return; }
-    if(f==='vegan' && tags.includes('vegan')){ card.style.display=''; return; }
-    if(f==='new' && tags.includes('new')){ card.style.display=''; return; }
-    card.style.display='none';
-  });
- 
-  // special card filter
-  const specialCard = document.querySelector('.special-card');
-  if(specialCard){
-    if(f==='all' || f==='popular') specialCard.style.display='';
-    else specialCard.style.display='none';
-  }
-}
- 
-// ── NAV SCROLL ──
-function scrollSec(id, btn){
-  document.getElementById(id).scrollIntoView({behavior:'smooth'});
-  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-}
- 
-// ── SECTION OBSERVER ──
-const sectionMap = {breakfast:0,allday:1,mains:2,sweets:3,drinks:4};
-const observer = new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){
-      const idx = sectionMap[e.target.id];
-      if(idx!==undefined){
-        document.querySelectorAll('.cat-btn').forEach((b,i)=>{
-          b.classList.toggle('active',i===idx);
-        });
-      }
+      checkoutBtn.disabled = true;
+    } else {
+      container.innerHTML = ids.map(id => {
+        const item = this.cart.getItems()[id];
+        return `
+          <div class="cart-item">
+            <div class="cart-item-info">
+              <p class="cart-item-name">${item.name}</p>
+              <p class="cart-item-price">₱${(item.price * item.qty).toLocaleString()}</p>
+            </div>
+            <div class="cart-item-qty">
+              <button class="ciq-btn" onclick="cartChangeQty('${id}',-1)">−</button>
+              <span class="ciq-num">${item.qty}</span>
+              <button class="ciq-btn" onclick="cartChangeQty('${id}',1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      checkoutBtn.disabled = false;
     }
-  });
-},{rootMargin:'-50% 0px -45% 0px'});
- 
-// ── TOASTS ──
-function showToastBrief(msg){
-  const t = document.getElementById('toast');
-  t.textContent = `✓ ${msg} added to order`;
-  t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),1800);
+    const subtotal = this.cart.getSubtotal();
+    const tax = this.cart.getTax();
+    const total = this.cart.getTotal();
+    document.getElementById('subtotal-val').textContent = `₱${subtotal.toLocaleString()}`;
+    document.getElementById('tax-val').textContent = `₱${tax.toLocaleString()}`;
+    document.getElementById('total-val').textContent = `₱${total.toLocaleString()}`;
+    const estimatedTime = this.cart.getEstimatedTime();
+    document.getElementById('estimate-val').textContent = `${estimatedTime} min`;
+    const queueLength = queue.getQueueLength();
+    const queueEl = document.getElementById('queue-info');
+    const queuePosEl = document.getElementById('queue-position');
+    if (this.activeQueuePosition) {
+      queueEl.textContent = `#${this.activeQueuePosition} in queue`;
+      if (queuePosEl) queuePosEl.textContent = `Your position: #${this.activeQueuePosition}`;
+    } else if (queueLength > 0) {
+      queueEl.textContent = `(${queueLength} in queue)`;
+      if (queuePosEl) queuePosEl.textContent = '';
+    } else {
+      queueEl.textContent = '';
+      if (queuePosEl) queuePosEl.textContent = '';
+    }
+  }
+  openCart() {
+    document.getElementById('cart-drawer').classList.add('open');
+    document.getElementById('overlay').classList.add('open');
+  }
+  closeCart() {
+    document.getElementById('cart-drawer').classList.remove('open');
+    document.getElementById('overlay').classList.remove('open');
+  }
+  placeOrder() {
+    const prepTime = this.cart.getEstimatedTime();
+    const order = { items: { ...this.cart.getItems() }, timestamp: new Date(), prepTime };
+    const position = queue.addOrder(order);
+    this.activeQueuePosition = position;
+    const waitTime = queue.getEstimatedWait(position, prepTime);
+    this.cart.clear();
+    this.updateCartUI();
+    this.closeCart();
+    document.querySelectorAll('.qty-ctrl').forEach(el => el.classList.remove('visible'));
+    document.querySelectorAll('.qty-num').forEach(el => el.textContent = 1);
+    this.showToast(position, waitTime, prepTime);
+  }
+  clearCart() {
+    this.cart.clear();
+    this.updateCartUI();
+    document.querySelectorAll('.qty-ctrl').forEach(el => el.classList.remove('visible'));
+  }
+  setFilter(f, btn) {
+    this.currentFilter = f;
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    const allCards = document.querySelectorAll('.menu-card, .drink-card');
+    allCards.forEach(card => {
+      const tags = card.dataset.tags || '';
+      if (f === 'all') { card.style.display = ''; return; }
+      if (f === 'popular' && tags.includes('popular')) { card.style.display = ''; return; }
+      if (f === 'vegan' && tags.includes('vegan')) { card.style.display = ''; return; }
+      if (f === 'new' && tags.includes('new')) { card.style.display = ''; return; }
+      card.style.display = 'none';
+    });
+    const specialCard = document.querySelector('.special-card');
+    if (specialCard) {
+      if (f === 'all' || f === 'popular') specialCard.style.display = '';
+      else specialCard.style.display = 'none';
+    }
+  }
+  scrollSec(id, btn) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  setCategory(cat, btn) {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.menu-section').forEach(s => s.style.display = 'none');
+    document.getElementById(cat).style.display = 'block';
+    // Reset filter to all
+    this.currentFilter = 'all';
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    document.querySelector('.filter-chip').classList.add('active');
+    document.querySelectorAll('.menu-card, .drink-card').forEach(card => card.style.display = '');
+  }
+  showToastBrief(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = `✓ ${msg} added to order`;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  }
+  showToast(position, waitTime, prepTime) {
+    const t = document.getElementById('toast');
+    t.textContent = `✓ Order placed! You're #${position} in queue. Prep: ~${prepTime} min, total wait: ~${waitTime} min. See you at Cafe Roo 🎉`;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 5000);
+  }
+  animateBadge() {
+    const b = document.getElementById('cart-badge');
+    b.classList.remove('pop');
+    void b.offsetWidth;
+    b.classList.add('pop');
+  }
 }
-function showToast(){
-  const t = document.getElementById('toast');
-  t.textContent = '✓ Order placed! See you at Cafe Roo 🎉';
-  t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),3000);
-}
-function animateBadge(){
-  const b = document.getElementById('cart-badge');
-  b.classList.remove('pop');
-  void b.offsetWidth;
-  b.classList.add('pop');
-}
- 
+
+// ── INSTANCES ──
+const menuData = new MenuData();
+const cart = new Cart();
+const ui = new UIManager(cart, menuData);
+const queue = new Queue();
+
 // ── INIT ──
-Object.entries(menuData).forEach(([sec,items])=>renderSection(sec,items));
-renderDrinks();
-updateCartUI();
-document.querySelectorAll('.menu-section').forEach(s=>observer.observe(s));
+Object.entries(menuData.data).forEach(([sec, items]) => ui.renderSection(sec, items));
+ui.renderDrinks();
+ui.updateCartUI();
+// Hide all sections except breakfast initially
+document.querySelectorAll('.menu-section').forEach(s => s.style.display = 'none');
+document.getElementById('breakfast').style.display = 'block';
+
+// ── EXPOSE FUNCTIONS FOR HTML ──
+window.openCart = () => ui.openCart();
+window.closeCart = () => ui.closeCart();
+window.scrollSec = (id, btn) => ui.scrollSec(id, btn);
+window.changeQty = (id, delta) => ui.changeQty(id, delta);
+window.addItem = (id, name, price, sugarLevel = '') => ui.addItem(id, name, price, sugarLevel);
+window.addSpecial = () => ui.addSpecial();
+window.cartChangeQty = (id, delta) => ui.cartChangeQty(id, delta);
+window.placeOrder = () => ui.placeOrder();
+window.clearCart = () => ui.clearCart();
+window.setFilter = (f, btn) => ui.setFilter(f, btn);
+window.setCategory = (cat, btn) => ui.setCategory(cat, btn);
 </script>
 </body>
 </html>
